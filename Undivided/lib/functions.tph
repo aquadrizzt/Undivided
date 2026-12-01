@@ -188,3 +188,21 @@ DEFINE_PATCH_FUNCTION qd_build_transition_d
 	
 END 
 
+DEFINE_PATCH_FUNCTION qd_update_nearby_dialog
+	STR_VAR
+		character = ~~
+		dlg_file = ~~
+	BEGIN
+		SPRINT nearby ~NearbyDialog("%dlg_file%")~
+		PATCH_IF (INDEX_BUFFER (CASE_INSENSITIVE EXACT_MATCH ~%nearby%~) >= 0) BEGIN
+			SPRINT available ~See("%character%") !StateCheck("%character%", CD_STATE_NOTVALID)~
+			// Only companions travelling with the Nameless One can translate for a dabus.
+			PATCH_IF (~%SOURCE_RES%~ STRING_EQUAL_CASE ~DDABUS~ OR
+			          ~%SOURCE_RES%~ STRING_EQUAL_CASE ~DADABUS~ OR
+			          ~%SOURCE_RES%~ STRING_EQUAL_CASE ~DFELL~) BEGIN
+				SPRINT available ~%available% OR(2) InParty("%character%") Global("QD_%character%_FOLLOWER","GLOBAL",1)~
+			END
+			// Keep negated checks and surrounding OR groups equivalent.
+			REFACTOR_D_TRIGGER CASE_INSENSITIVE EXACT_MATCH ~%nearby%~ ~%available%~
+		END
+END

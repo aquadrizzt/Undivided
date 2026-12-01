@@ -78,13 +78,7 @@ COPY_EXISTING_REGEXP ~.+\.dlg~ ~override~
 		REPLACE_TEXTUALLY CASE_INSENSITIVE EXACT_MATCH ~!InParty("%character%_KRANGLED")~ 
 		~!InParty("%character%") Global("QD_%character%_FOLLOWER","GLOBAL",0)~
 
-		REPLACE_TEXTUALLY CASE_INSENSITIVE EXACT_MATCH 
-		~!NearbyDialog("%dlg_file%")~ 
-		~StateCheck("%character%", CD_STATE_NOTVALID)~ 
-
-		REPLACE_TEXTUALLY CASE_INSENSITIVE EXACT_MATCH 
-		~NearbyDialog("%dlg_file%")~ 
-		~!StateCheck("%character%", CD_STATE_NOTVALID)~ 
+		LPF qd_update_nearby_dialog STR_VAR character = EVAL ~%character%~ dlg_file = EVAL ~%dlg_file%~ END
 	END
 BUT_ONLY
 
