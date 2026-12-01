@@ -14,12 +14,13 @@ DEFINE_PATCH_FUNCTION qd_update_joins
 		READ_LONG 0x0c ofs_states
 		READ_LONG 0x10 num_trans 
 		READ_LONG 0x14 ofs_trans 
-		READ_LONG 0x20 num_triggers
-		READ_LONG 0x24 ofs_triggers
+		READ_LONG 0x20 ofs_triggers
+		READ_LONG 0x24 num_triggers
 		READ_LONG 0x28 ofs_actions
 		READ_LONG 0x2c num_actions
 
-		FOR (i=0; i < num_trans; ++i) BEGIN 
+		// Insert from the last reply backwards so earlier transition indices stay valid.
+		FOR (i=num_trans - 1; i >= 0; --i) BEGIN
 			READ_LONG (ofs_trans + i*0x20) flags 
 
 				// check if transition has associated action
@@ -38,7 +39,7 @@ DEFINE_PATCH_FUNCTION qd_update_joins
 							SPRINT old_trigger ~~ 
 
 							// get old trigger, if applicable 
-							PATCH_IF ((flags | BIT1) = BIT1) BEGIN 
+							PATCH_IF ((flags & BIT1) = BIT1) BEGIN
 								READ_LONG (ofs_trans + i*0x20 + 0xc) trigger_idx
 								PATCH_IF (trigger_idx >= 0 && trigger_idx < num_triggers) BEGIN
 									READ_LONG (ofs_triggers + trigger_idx*0x8) trigger_i_offset
