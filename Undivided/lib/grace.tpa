@@ -13,38 +13,9 @@ COPY_EXISTING ~DGRACE.DLG~ ~override~
 
 COMPILE ~Undivided/data/QD_GRACE_LEAVE.d~
 
-// global trick 
-COPY_EXISTING ~%starting_area%.are~ ~override~
-	READ_LONG  0x54 ofs_actors 
-	READ_SHORT 0x58 num_actors
-	FOR (i=0; i < num_actors; ++i) BEGIN 
-		READ_ASCII (ofs_actors + i*0x110 + 0x80) actor_resref 
-		PATCH_IF (~%actor_resref%~ STRING_EQUAL ~%character%~) BEGIN 
-			READ_SHORT (ofs_actors + i*0x110 + 0x20) starting_x 
-			READ_SHORT (ofs_actors + i*0x110 + 0x22) starting_y 
-			INNER_ACTION BEGIN 
-				EXTEND_TOP ~ar0202.bcs~ ~Undivided/data/QD_MOVE_GLOBAL.baf~ EVAL 
-			END 
-			LPF fj_are_structure
-				INT_VAR
-					fj_delete_mode 	  = i
-				STR_VAR
-					fj_structure_type = actor
-			END
-			SET i = num_actors
-		END 
-	END 
-	
-COPY_EXISTING ~ar0202.are~ ~override~
-	LPF fj_are_structure
-		INT_VAR
-			fj_loc_x          = 2180
-			fj_loc_y          = 2550
-		STR_VAR
-			fj_name = EVALUATE_BUFFER ~%character%~  
-			fj_structure_type = actor
-			fj_cre_resref     =  EVALUATE_BUFFER ~%character%~  
-	END
+LAF qd_relocate_starting_actor
+	STR_VAR character = EVAL ~%character%~ starting_area = EVAL ~%starting_area%~
+END
 
 COPY_EXISTING_REGEXP ~.+\.bcs$~ ~override~
 	DECOMPILE_AND_PATCH BEGIN
