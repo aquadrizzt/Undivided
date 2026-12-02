@@ -52,7 +52,7 @@ ALTER_TRANS %dialog_res%
 BEGIN %state_idx% END 
 BEGIN %trans_rel% END 
 BEGIN
-	"TRIGGER" ~NumInPartyLT(6) !Global("QD_MORTE_1200","GLOBAL",2) %old_trigger%~
+	"TRIGGER" ~NumInPartyLT(6) !Global("QD_%character%_1200","GLOBAL",2) %old_trigger%~
 END 
 
 EXTEND_TOP %dialog_res% %state_idx% #%trans_rel% 
