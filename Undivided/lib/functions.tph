@@ -207,3 +207,57 @@ DEFINE_PATCH_FUNCTION qd_update_nearby_dialog
 			REFACTOR_D_TRIGGER CASE_INSENSITIVE EXACT_MATCH ~%nearby%~ ~%available%~
 		END
 END
+
+// The Mortuary makes each starting actor global and sends it back to its original position.
+DEFINE_ACTION_FUNCTION qd_relocate_starting_actor
+	INT_VAR
+		mortuary_x = 2180
+		mortuary_y = 2550
+	STR_VAR
+		character = ~~
+		starting_area = ~~
+	BEGIN
+		COPY_EXISTING ~%starting_area%.are~ ~override~
+			READ_LONG  0x54 actors_offset
+			READ_SHORT 0x58 actor_count
+			FOR (actor_index = 0; actor_index < actor_count; ++actor_index) BEGIN
+				SET actor = actors_offset + actor_index * 0x110
+				READ_ASCII (actor + 0x80) actor_resref (8) NULL
+				PATCH_IF (~%actor_resref%~ STRING_EQUAL_CASE ~%character%~) BEGIN
+					READ_SHORT (actor + 0x20) starting_x
+					READ_SHORT (actor + 0x22) starting_y
+					// These scripts belong to this placement. Other instances of the same CRE can use different AI.
+					READ_ASCII (actor + 0x50) script_override (8) NULL
+					READ_ASCII (actor + 0x58) script_general  (8) NULL
+					READ_ASCII (actor + 0x60) script_class    (8) NULL
+					READ_ASCII (actor + 0x68) script_race     (8) NULL
+					READ_ASCII (actor + 0x70) script_default  (8) NULL
+					READ_ASCII (actor + 0x78) script_specific (8) NULL
+					INNER_ACTION BEGIN
+						EXTEND_TOP ~ar0202.bcs~ ~Undivided/data/QD_MOVE_GLOBAL.baf~ EVAL
+						COPY_EXISTING ~ar0202.are~ ~override~
+							LPF fj_are_structure
+								INT_VAR
+									fj_loc_x = mortuary_x
+									fj_loc_y = mortuary_y
+								STR_VAR
+									fj_structure_type = ~actor~
+									fj_name           = EVAL ~%character%~
+									fj_cre_resref     = EVAL ~%character%~
+									fj_bcs_override   = EVAL ~%script_override%~
+									fj_bcs_general    = EVAL ~%script_general%~
+									fj_bcs_class      = EVAL ~%script_class%~
+									fj_bcs_race       = EVAL ~%script_race%~
+									fj_bcs_default    = EVAL ~%script_default%~
+									fj_bcs_specific   = EVAL ~%script_specific%~
+							END
+					END
+					LPF fj_are_structure
+						INT_VAR fj_delete_mode = actor_index
+						STR_VAR fj_structure_type = ~actor~
+					END
+					SET actor_index = actor_count
+				END
+			END
+		BUT_ONLY
+END
